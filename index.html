@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#FFFFFF" id="themeColor" />
-<title>小說閱讀器</title>
+<title>TXT閱讀器</title>
 <!-- 網路字體：Noto Serif/Sans TC & SC + 英文字體 -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,7 +52,8 @@ body[data-view=list] .bookonly{display:none}
 #sbar>*+*{margin-left:4px}
 #sInput{flex:1;min-width:0;height:36px;border:0;background:none;outline:0;font-size:16px}
 #sCount{font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
-.ib{width:38px;height:38px;border-radius:50%;font-size:16px;line-height:1}
+.ib{width:38px;height:38px;border-radius:50%;font-size:16px;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;flex:none}
 
 /* 正文：左右留白由「頁邊距」控制 */
 main{width:100%;margin:0 auto;padding:calc(var(--tbh) + 32px) var(--pad) 160px}
@@ -73,18 +74,21 @@ mark.cur{background:#FF9F1A;outline:2px solid #FF9F1A}
 
 /* 書目 */
 .books{list-style:none;font-family:var(--ui);border-top:1px solid var(--line)}
-.books button{display:block;width:100%;text-align:left;padding:20px 4px;font-size:19px;border-bottom:1px solid var(--line)}
+.books li{border-bottom:1px solid var(--line)}
+.books button{display:flex;align-items:center;width:100%;text-align:left;padding:20px 4px;font-size:19px}
 .books button:active{background:var(--soft)}
+.books button .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.books button .pg{flex:none;margin-left:12px;font-size:14px;font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
 .cont{display:block;width:100%;text-align:left;padding:16px 18px;margin-bottom:24px;border-radius:12px;background:var(--fg);color:var(--bg);font-size:16px}
 
 /* 浮動按鈕 */
 .fab,#dock button{height:48px;border-radius:24px;background:var(--fg);color:var(--bg);box-shadow:0 6px 20px rgba(0,0,0,.22);font-size:15px;transition:transform .15s,opacity .25s}
-.fab{position:fixed;bottom:20px;z-index:18}
+.fab{position:fixed;bottom:20px;z-index:18;display:flex;align-items:center;justify-content:center}
 .fab:active,#dock button:active{transform:scale(.95)}
 #dock{position:fixed;left:20px;bottom:20px;z-index:18;display:flex}
 #dock button{padding:0 22px}
 #dock button+button{margin-left:8px;font-family:var(--ff);font-weight:700;font-size:17px}
-#topBtn{right:20px;width:48px;font-size:20px;opacity:0;pointer-events:none}
+#topBtn{right:20px;width:48px;opacity:0;pointer-events:none}
 #topBtn.show{opacity:1;pointer-events:auto}
 @supports (bottom:env(safe-area-inset-bottom)){
   .fab{bottom:calc(20px + env(safe-area-inset-bottom))}
@@ -124,16 +128,19 @@ input[type=range]{flex:1;min-width:0;height:32px;background:none}
 .hex{height:44px;min-width:0;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;
   font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}
 .hex.bad{border-color:#D0314E}
-.sheet .books button{padding:16px 4px;display:flex;justify-content:space-between;align-items:center}
+#storeWarn{display:none;padding:12px 0 0;font-size:13px;line-height:1.6;color:#D0314E}
+.sheet .books button{padding:16px 4px}
 .books button[aria-current=true]{font-weight:700}
-.books button[aria-current=true]::after{content:"●";font-size:10px;color:var(--mute)}
+/* 目前書籍圓點標記：純 CSS，不用字符符號 */
+.books button[aria-current=true]::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:var(--mute);margin-left:10px;flex:none}
 
 /* 響應式：手機 / 平板 / 電腦 */
 @media(min-width:600px){body[data-view=list] main{padding-left:40px;padding-right:40px}.books button{font-size:21px}}
 @media(min-width:768px){:root{--tbh:56px}.fab,#dock button{height:52px;border-radius:26px}#topBtn{width:52px}}
 @media(min-width:900px){
   body[data-view=list] main{max-width:1040px}
-  .books{column-count:2;column-gap:56px}.books li{break-inside:avoid}
+  .books{column-count:2;column-gap:56px;border-top:1px solid var(--line)}.books li{break-inside:avoid}
   .sheet .books{column-count:1}
 }
 @media(min-width:640px){
@@ -154,11 +161,11 @@ input[type=range]{flex:1;min-width:0;height:32px;background:none}
 </header>
 
 <div id="sbar" role="search">
-  <input id="sInput" type="search" placeholder="搜尋" autocomplete="off" />
+  <input id="sInput" type="search" placeholder="搜尋" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
   <span id="sCount"></span>
-  <button class="ib" id="sPrev" aria-label="上一個">↑</button>
-  <button class="ib" id="sNext" aria-label="下一個">↓</button>
-  <button class="ib" id="sClose" aria-label="關閉">✕</button>
+  <button class="ib" id="sPrev" aria-label="上一個"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="ib" id="sNext" aria-label="下一個"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="ib" id="sClose" aria-label="關閉"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 </div>
 
 <main id="main"><div id="bookContent"></div></main>
@@ -167,13 +174,13 @@ input[type=range]{flex:1;min-width:0;height:32px;background:none}
   <button id="libBtn">書目</button>
   <button id="menuBtn" aria-label="設定">Aa</button>
 </div>
-<button class="fab" id="topBtn" aria-label="回到頂部">↑</button>
+<button class="fab" id="topBtn" aria-label="回到頂部"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <div class="overlay" id="overlay">
   <div class="sheet" role="dialog" aria-modal="true" aria-label="設定">
-    <div class="sh"><b>設定</b><button class="ib" id="closeBtn" aria-label="關閉">✕</button></div>
+    <div class="sh"><b>設定</b><button class="ib" id="closeBtn" aria-label="關閉"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
     <div class="line" style="padding-bottom:14px">
-      <input class="in" id="bookInput" type="text" placeholder="書名" autocomplete="off" aria-label="書名" />
+      <input class="in" id="bookInput" type="text" placeholder="書名" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="書名" />
       <button class="btn p" id="readBtn">閱讀</button>
     </div>
     <div id="ctls"></div>
@@ -186,16 +193,17 @@ input[type=range]{flex:1;min-width:0;height:32px;background:none}
     </div>
     <div class="row">
       <div class="pre" id="presets"></div>
-      <div class="cl"><span>背景</span><input class="hex" id="bgHex" maxlength="7" placeholder="#FFFFFF" spellcheck="false" autocomplete="off" aria-label="背景色碼" /></div>
-      <div class="cl"><span>文字</span><input class="hex" id="fgHex" maxlength="7" placeholder="#1B1D21" spellcheck="false" autocomplete="off" aria-label="文字色碼" /></div>
+      <div class="cl"><span>背景</span><input class="hex" id="bgHex" maxlength="7" placeholder="#FFFFFF" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="背景色碼" /></div>
+      <div class="cl"><span>文字</span><input class="hex" id="fgHex" maxlength="7" placeholder="#1B1D21" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="文字色碼" /></div>
     </div>
+    <div id="storeWarn" role="alert">瀏覽器儲存空間無法寫入，閱讀進度與設定僅在本次開啟期間保留。</div>
     <button class="btn" id="resetBtn" style="width:100%">重設</button>
   </div>
 </div>
 
 <div class="overlay" id="libOverlay">
   <div class="sheet" role="dialog" aria-modal="true" aria-label="書目">
-    <div class="sh"><b>書目</b><button class="ib" id="libClose" aria-label="關閉">✕</button></div>
+    <div class="sh"><b>書目</b><button class="ib" id="libClose" aria-label="關閉"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
     <div id="libBody"></div>
   </div>
 </div>
@@ -209,13 +217,145 @@ var bookInput = $('bookInput'), bookContent = $('bookContent'), topTitle = $('to
 var readBtn = $('readBtn'), overlay = $('overlay'), libOverlay = $('libOverlay');
 var sbar = $('sbar'), sInput = $('sInput'), sCount = $('sCount'), topBar = $('top');
 var topBtn = $('topBtn'), bar = $('bar'), pct = $('pct');
-var REF = 60, CH = 3000, MAXH = 20000;
+var REF = 60, CH = 3000, MAXH = 20000, BASE_TITLE = 'TXT閱讀器';
 
-/* ===== 本地儲存 ===== */
+/* ===== 本地儲存層 =====
+   特點：
+   1. 寫入失敗（空間不足等）時自動執行逐級清理管線，反覆重試，全程無需使用者操作；
+   2. 若 localStorage 徹底不可用（被 WebView 停用），自動降級為記憶體儲存，
+      本次開啟期間進度照常運作，只在設定面板提示一次；
+   3. 所有讀取均有壞鍵自動清理；記憶體副本 LS.mem 始終與最新資料同步，作為降級資料來源。 */
 var LS = {
-  get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  mem: {},            /* 記憶體鏡像：localStorage 不可用時的唯一儲存 */
+  dead: false,        /* true = localStorage 已確認不可寫，全面改用記憶體 */
+  cleanups: [],       /* 自動清理步驟（由 POS 等模組註冊），逐級加深 */
+  get: function (k, d) {
+    if (LS.dead) return (k in LS.mem) ? LS.mem[k] : d;
+    try {
+      var v = localStorage.getItem(k);
+      if (v == null) return (k in LS.mem) ? LS.mem[k] : d;
+      return JSON.parse(v);
+    } catch (e) {
+      try { localStorage.removeItem(k); } catch (e2) {} /* 壞資料直接清掉 */
+      return (k in LS.mem) ? LS.mem[k] : d;
+    }
+  },
+  set: function (k, v) {
+    LS.mem[k] = v;
+    if (LS.dead) return true;
+    /* 逐級嘗試：先直接寫 → 失敗後每執行一級清理再重寫（重寫時重新序列化，
+       確保清理步驟對資料的刪減被包含進來） */
+    for (var i = 0; i <= LS.cleanups.length; i++) {
+      try { localStorage.setItem(k, JSON.stringify(LS.mem[k])); return true; }
+      catch (e) {
+        if (i < LS.cleanups.length) { try { LS.cleanups[i](k); } catch (e2) {} }
+      }
+    }
+    /* 全部清理步驟執行完仍寫不進去：判定 localStorage 不可用，降級為記憶體模式 */
+    LS.dead = true;
+    if (window.console && console.warn) console.warn('localStorage 不可用，改用記憶體儲存', e);
+    var w = $('storeWarn'); if (w) w.style.display = 'block';
+    return false;
+  },
+  remove: function (k) {
+    delete LS.mem[k];
+    if (!LS.dead) { try { localStorage.removeItem(k); } catch (e) {} }
+  }
 };
+/* 啟動探測：若一開始就寫不進 localStorage（被停用／被策略封鎖），直接進入記憶體模式 */
+(function () {
+  try { localStorage.setItem('ytr:probe', '1'); localStorage.removeItem('ytr:probe'); }
+  catch (e) {
+    LS.dead = true;
+    var w = $('storeWarn'); if (w) w.style.display = 'block';
+  }
+})();
+
+/* ===== 閱讀進度：單一集中鍵 ytr:pos（書名 → {c,r,n,p,t}），LRU 上限，自動淘汰 =====
+   c=分塊索引 r=塊內比例 n=當時總分塊數 p=全書百分比 t=最後閱讀時間（LRU 排序用）
+   啟動時自動把舊版散落的 ytr:pos:<書名> 鍵遷移進來並刪除舊鍵。
+   上限 300 本：按上百本書的書單規模設定（每條約 60~90 位元組，300 本約 25KB，遠低於配額）。 */
+var POS_LIMIT = 300, POS = {
+  map: {},
+  /* 保留最近閱讀的 keep 本（正在讀的書永遠保留）；回傳 true 表示有刪減 */
+  trim: function (keep) {
+    var keys = Object.keys(POS.map), i;
+    if (keys.length <= keep) return false;
+    keys.sort(function (a, b) { return (POS.map[b].t || 0) - (POS.map[a].t || 0); });
+    var del = 0;
+    for (i = keep; i < keys.length; i++) {
+      if (keys[i] === currentBook) continue; /* 正在讀的書不淘汰 */
+      delete POS.map[keys[i]]; del++;
+    }
+    return del > 0;
+  },
+  enforceLimit: function () {
+    var keys = Object.keys(POS.map);
+    if (keys.length <= POS_LIMIT) return;
+    keys.sort(function (a, b) { return (POS.map[b].t || 0) - (POS.map[a].t || 0); });
+    for (var i = POS_LIMIT; i < keys.length; i++) {
+      if (keys[i] === currentBook) continue;
+      delete POS.map[keys[i]];
+    }
+  },
+  load: function () {
+    var i, k, legacy = [];
+    try {
+      for (i = 0; i < localStorage.length; i++) {
+        k = localStorage.key(i);
+        if (k && k.indexOf('ytr:pos:') === 0) legacy.push(k);
+      }
+    } catch (e) {}
+    for (i = 0; i < legacy.length; i++) {
+      var nm = legacy[i].slice(9), v = LS.get(legacy[i], null);
+      if (nm && v != null && !POS.map[nm]) {
+        if (typeof v === 'number') POS.map[nm] = { c: 0, r: 0, n: 0, p: v, t: 0 };
+        else if (typeof v === 'object') POS.map[nm] = { c: v.c || 0, r: v.r || 0, n: v.n || 0, p: (typeof v.p === 'number' ? v.p : 0), t: 0 };
+      }
+      LS.remove(legacy[i]);
+    }
+    var m = LS.get('ytr:pos', null);
+    if (m && typeof m === 'object') {
+      for (var nm2 in m) {
+        if (m[nm2] && typeof m[nm2] === 'object' && !(nm2 in POS.map)) POS.map[nm2] = m[nm2];
+      }
+    }
+    POS.enforceLimit();
+    if (legacy.length) LS.set('ytr:pos', POS.map); /* 遷移過舊鍵才回寫一次 */
+  },
+  get: function (name) { var v = POS.map[name]; if (v) v.t = Date.now(); return v; },
+  set: function (name, v) {
+    v.t = Date.now();
+    POS.map[name] = v;
+    POS.enforceLimit();
+    LS.set('ytr:pos', POS.map);
+  }
+};
+
+/* 註冊自動清理管線（LS.set 寫入失敗時逐級執行）：
+   第 1 級：進度記錄砍半（保留最近讀的一半，正在讀的書永不刪）；
+   第 2 級：進度只保留正在讀的那本書；
+   第 3 級：清空本站 localStorage 中除正在寫入的鍵以外的全部鍵（含舊殘鍵、探測殘留等）。 */
+LS.cleanups.push(function (k) { if (POS.trim(Math.ceil(Object.keys(POS.map).length / 2))) LS.mem['ytr:pos'] = POS.map; });
+LS.cleanups.push(function () { if (POS.trim(1)) LS.mem['ytr:pos'] = POS.map; });
+LS.cleanups.push(function (k) {
+  try {
+    var i, ks = [];
+    for (i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i));
+    for (i = 0; i < ks.length; i++) if (ks[i] !== k) localStorage.removeItem(ks[i]);
+  } catch (e) {}
+});
+
+/* ===== 動態標題：書名 + 百分比；書目／錯誤時還原 ===== */
+function updateTitle() {
+  if (currentBook && chunks.length) {
+    var p = lastA ? (lastA.c + lastA.r) / chunks.length : 0;
+    if (rendered >= chunks.length && scrollTop() + window.innerHeight >= root.scrollHeight - 4) p = 1;
+    document.title = currentBook + ' ' + Math.round(p * 100) + '%';
+  } else {
+    document.title = BASE_TITLE;
+  }
+}
 
 /* ===== 色彩工具 ===== */
 function hx2rgb(hex) {
@@ -243,14 +383,7 @@ function normalizeHex(v) {
 /* ===== 閱讀偏好：預設值依裝置自動決定，只儲存使用者改過的項目 ===== */
 var FONTS = {
   serif: '"Noto Serif","Source Serif Pro",Georgia,"Times New Roman","Noto Serif TC","Noto Serif HK","Source Han Serif TC","Songti TC","PMingLiU","MingLiU","Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif',
-  sans: '"Roboto","Helvetica Neue",Arial,"Noto Sans TC","Noto Sans HK","PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif',
-  /* 語言專屬字體棧 */
-  'serif-zh-Hant': '"Noto Serif TC","PMingLiU","MingLiU","Microsoft JhengHei","Source Han Serif TC","Songti TC",serif',
-  'serif-zh-Hans': '"Noto Serif SC","SimSun","Source Han Serif SC","Songti SC","Microsoft YaHei",serif',
-  'serif-en': '"Georgia","Times New Roman","Noto Serif",serif',
-  'sans-zh-Hant': '"Noto Sans TC","Microsoft JhengHei","PingFang TC","Source Han Sans TC",sans-serif',
-  'sans-zh-Hans': '"Noto Sans SC","Microsoft YaHei","PingFang SC","Source Han Sans SC",sans-serif',
-  'sans-en': '"Arial","Helvetica","Noto Sans",sans-serif'
+  sans: '"Roboto","Helvetica Neue",Arial,"Noto Sans TC","Noto Sans HK","PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif'
 };
 var PRESETS = [
   { n: '白紙', bg: '#FFFFFF', fg: '#1B1D21' }, { n: '米黃', bg: '#F4ECD8', fg: '#3B3226' },
@@ -262,7 +395,7 @@ function defaults() {
   var w = window.innerWidth, d;
   if (w < 600) d = { fs: 18, lh: 1.8, pad: 18, t: 1 };                                                   /* 手機 */
   else if (w < 1024) d = { fs: 21, lh: 1.9, pad: Math.round(Math.max(40, (w - 42 * 21) / 2)), t: 1 };      /* 平板 */
-  else d = { fs: 22, lh: 2.0, pad: Math.round(Math.max(48, (w - 36 * 22) / 2)), t: 0 };                    /* 電腦 */
+  else d = { fs: 22, lh: 2.0, pad: Math.round(Math.max(48, (w - 36 * 22) / 2)), t: 0 };                     /* 電腦 */
   var p = isDark() ? PRESETS[4] : PRESETS[d.t];
   return { fs: d.fs, lh: d.lh, pad: d.pad, ff: 'serif', bg: p.bg, fg: p.fg };
 }
@@ -306,8 +439,7 @@ function applyColors() {
 function applyType() {
   var st = root.style;
   st.setProperty('--fs', S.fs + 'px'); st.setProperty('--lh', S.lh);
-  st.setProperty('--pad', S.pad + 'px'); st.setProperty('--ff', FONTS[S.ff] || FONTS.serif);
-  /* 同步更新 body 字體模式類別，讓語言專屬 CSS 規則正確切換 serif/sans-serif */
+  st.setProperty('--pad', S.pad + 'px');
   body.classList.remove('font-serif', 'font-sans');
   body.classList.add('font-' + (S.ff || 'serif'));
 }
@@ -324,7 +456,8 @@ CTL.forEach(function (c) {
   var sp = document.createElement('span'); sp.textContent = c.n;
   var num = document.createElement('input');
   num.className = 'in'; num.type = 'number'; num.min = c.min; num.step = c.st;
-  num.setAttribute('inputmode', c.dp ? 'decimal' : 'numeric'); num.setAttribute('aria-label', c.n);
+  num.setAttribute('inputmode', c.dp ? 'decimal' : 'numeric');
+  num.setAttribute('autocapitalize', 'off'); num.setAttribute('aria-label', c.n);
   var rng = document.createElement('input');
   rng.type = 'range'; rng.min = c.min; rng.step = c.st; rng.setAttribute('aria-label', c.n + '滑桿');
   var mi = mkBtn('−', '減少'), pl = mkBtn('+', '增加');
@@ -394,7 +527,6 @@ $('ffSeg').addEventListener('click', function (e) {
   while (b && b !== this && !b.getAttribute('data-ff')) b = b.parentNode;
   if (b && b.getAttribute && b.getAttribute('data-ff')) {
     U.ff = S.ff = b.getAttribute('data-ff');
-    /* 立即切換 body 類別，讓 CSS 規則即時生效（不等待 applyType 的 140ms setTimeout） */
     body.classList.remove('font-serif', 'font-sans');
     body.classList.add('font-' + S.ff);
     typeChanged();
@@ -429,6 +561,7 @@ function resetBook() {
   gen++; clearTimeout(renderTimer); clearTimeout(progT); progT = 0;
   currentBook = ''; chunks = []; els = []; rendered = 0; lastA = null; pend = null;
   clearSearch();
+  updateTitle();
 }
 function setView(v) {
   body.setAttribute('data-view', v);
@@ -491,27 +624,26 @@ function startBook(name, text) {
   chunks = splitText(text.replace(/\r\n?/g, '\n')); els = []; rendered = 0; lastA = null;
   bookContent.innerHTML = '';
   currentBook = name; topTitle.textContent = name;
-  // 設定語言屬性，讓 CSS 套用正確的字體棧
+  /* 設定語言屬性，讓 CSS 套用正確的字體棧 */
   var lang = bookLangMap[name] || '';
   if (!lang) {
-    // 若 booklist 未標註語言，自動偵測
     lang = detectLangFromText(text);
     bookLangMap[name] = lang;
   }
   bookContent.setAttribute('lang', lang);
-  // 更新語言提示
   var lh = $('currentLang');
   if (lh) {
-    var langLabel = lang === 'zh-Hant' ? '繁體中文' : (lang === 'zh-Hans' ? '簡體中文' : (lang === 'en' ? 'English' : lang));
-    lh.textContent = langLabel;
+    lh.textContent = lang === 'zh-Hant' ? '繁體中文' : (lang === 'zh-Hans' ? '簡體中文' : (lang === 'en' ? 'English' : lang));
   }
   var lhint = $('langHint');
   if (lhint && lang) lhint.style.display = 'block';
-  var sv = LS.get('ytr:pos:' + name, null), a = null, N = chunks.length;
-  if (sv && typeof sv === 'object' && sv.n === N) a = { c: Math.min(N - 1, sv.c), r: sv.r };
-  else if (sv != null) {
-    var p = typeof sv === 'object' ? sv.p : sv;
-    if (typeof p === 'number' && p > 0) { var x = Math.min(0.9999, p) * N; a = { c: Math.floor(x), r: x - Math.floor(x) }; }
+  /* 還原閱讀位置：分塊數一致 → 精確還原；不一致（內容/分塊改變）→ 用全書百分比回退 */
+  var pos = POS.get(name), a = null, N = chunks.length;
+  if (pos && pos.n === N && typeof pos.c === 'number') {
+    a = { c: Math.min(N - 1, Math.max(0, pos.c)), r: Math.min(1, Math.max(0, pos.r || 0)) };
+  } else if (pos && typeof pos.p === 'number' && pos.p > 0) {
+    var x = Math.min(0.9999, pos.p) * N;
+    a = { c: Math.floor(x), r: x - Math.floor(x) };
   }
   renderTo(a ? a.c + 3 : 4, 0);
   if (a) restoreAnchor(a); else window.scrollTo(0, 0);
@@ -526,7 +658,18 @@ function buildList(books) {
   ul.className = 'books';
   books.forEach(function (name) {
     var li = document.createElement('li'), b = document.createElement('button');
-    b.type = 'button'; b.textContent = name;
+    b.type = 'button';
+    var nm = document.createElement('span');
+    nm.className = 'nm'; nm.textContent = name;
+    b.appendChild(nm);
+    /* 有閱讀記錄的書，右側顯示已讀百分比（灰色小字） */
+    var pos = POS.map[name];
+    if (pos && typeof pos.p === 'number' && pos.p > 0) {
+      var pg = document.createElement('span');
+      pg.className = 'pg';
+      pg.textContent = Math.round(Math.min(1, pos.p) * 100) + '%';
+      b.appendChild(pg);
+    }
     if (name === currentBook) b.setAttribute('aria-current', 'true');
     b.addEventListener('click', function () { closeLib(); bookInput.value = name; if (name !== currentBook) loadBook(name); });
     li.appendChild(b); ul.appendChild(li);
@@ -539,9 +682,9 @@ function renderBookList(books) {
   var last = LS.get('ytr:last', '');
   if (last && books.indexOf(last) >= 0) {
     var cb = document.createElement('button');
-    cb.type = 'button'; cb.className = 'cont'; 
-    var langTag = bookLangMap[last] ? ' [' + bookLangMap[last] + ']' : '';
-    cb.textContent = '繼續：' + last + langTag;
+    cb.type = 'button'; cb.className = 'cont';
+    var lp = POS.map[last], pctTxt = (lp && typeof lp.p === 'number' && lp.p > 0) ? '（已讀 ' + Math.round(Math.min(1, lp.p) * 100) + '%）' : '';
+    cb.textContent = '繼續：' + last + pctTxt;
     cb.onclick = function () { bookInput.value = last; loadBook(last); };
     bookContent.appendChild(cb);
   }
@@ -594,35 +737,17 @@ function loadBook(bookName) {
 }
 /* ===== 語言偵測 ===== */
 function detectLangFromText(text) {
-  // 取前2000字做判斷
   var sample = text.slice(0, 2000);
-  // 簡體特徵字集合
-  
-  // 更可靠的簡體特徵字
-  
-  // 繁體特有字
-  
-  
-  // 用更精確的方式判斷
-  
   var simpCount = 0, tradCount = 0;
   for (var i = 0; i < sample.length; i++) {
     var c = sample.charAt(i);
-    // 簡體特徵字
-    if ('书时与发电务动员个' .indexOf(c) >= 0) simpCount++;
-    // 繁體特徵字  
-    if ('個麼裡為會說雲電務動員' .indexOf(c) >= 0) tradCount++;
+    if ('书时与发电务动员个'.indexOf(c) >= 0) simpCount++;
+    if ('個麼裡為會說雲電務動員'.indexOf(c) >= 0) tradCount++;
   }
-  
   if (simpCount > tradCount && simpCount > 2) return 'zh-Hans';
   if (tradCount > simpCount && tradCount > 2) return 'zh-Hant';
-  
-  // 如果都沒判出來，檢查是否有大量中文
   var cnChars = sample.match(/[一-鿿]/g);
-  if (cnChars && cnChars.length > 10) {
-    // 預設繁體（因為使用者可能用繁體系統）
-    return 'zh-Hant';
-  }
+  if (cnChars && cnChars.length > 10) return 'zh-Hant';
   return 'en';
 }
 
@@ -635,7 +760,7 @@ function normalizeLang(lang) {
   return l;
 }
 
-var bookLangMap = {}; // 書名 -> 語言
+var bookLangMap = {}; /* 書名 -> 語言（僅記憶體，不落盤，避免髒資料持久化） */
 
 function loadBookListFromCSV() {
   setView('list'); topTitle.textContent = '書目';
@@ -648,15 +773,13 @@ function loadBookListFromCSV() {
       if (csv == null) return;
       var lines = csv.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l.length > 0; });
       var bookNames = [];
-      var hasHeader = false;
       if (lines.length > 0) {
         var f = lines[0].toLowerCase();
         if (f.indexOf('書名') >= 0 || f.indexOf('书名') >= 0 || f.indexOf('book') >= 0 || f.indexOf('名稱') >= 0 || f.indexOf('名称') >= 0 || f.indexOf('name') >= 0) {
-          hasHeader = true;
           lines = lines.slice(1);
         }
       }
-      // 解析「名稱,語言」兩欄格式
+      /* 解析「名稱,語言」兩欄格式（支援上百本書） */
       lines.forEach(function (line) {
         var parts = line.split(',');
         var name = parts[0].trim();
@@ -691,14 +814,7 @@ function closeLib() { libOverlay.classList.remove('open'); unlockScroll(); }
 $('libBtn').addEventListener('click', openLib);
 $('libClose').addEventListener('click', closeLib);
 libOverlay.addEventListener('click', function (e) { if (e.target === libOverlay) closeLib(); });
-readBtn.addEventListener('click', function () { 
-  var name = bookInput.value.trim();
-  // 如果手動輸入書名且未在 booklist 中定義語言，自動偵測
-  if (name && !bookLangMap[name]) {
-    // 先載入再偵測（第一次載入時 startBook 已處理）
-  }
-  loadBook(bookInput.value); 
-});
+readBtn.addEventListener('click', function () { loadBook(bookInput.value); });
 bookInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadBook(bookInput.value); } });
 
 /* 手機返回鍵：在書中按返回 → 回到書目 */
@@ -784,7 +900,7 @@ $('sNext').addEventListener('click', function () { if (!hits.length) runSearch()
 $('sPrev').addEventListener('click', function () { if (!hits.length) runSearch(); else go(cur - 1); });
 $('sClose').addEventListener('click', closeSearch);
 
-/* ===== 捲動：進度、回頂部、收起頂欄、記住位置 ===== */
+/* ===== 捲動：進度、回頂部、收起頂欄、記住位置、更新動態標題 ===== */
 var lastY = 0, tick = false, progT = 0, saveT = 0;
 function onScroll() {
   var y = scrollTop();
@@ -804,11 +920,14 @@ function updateProgress() {
   lastA = a;
   bar.style.transform = 'scaleX(' + p + ')';
   pct.textContent = Math.round(p * 100) + '%';
+  updateTitle();
   if (hits.length) paintNear(a.c);
   clearTimeout(saveT); saveT = setTimeout(saveNow, 500);
 }
 function saveNow() {
-  if (currentBook && lastA) LS.set('ytr:pos:' + currentBook, { c: lastA.c, r: lastA.r, n: chunks.length, p: (lastA.c + lastA.r) / chunks.length });
+  if (currentBook && lastA) {
+    POS.set(currentBook, { c: lastA.c, r: lastA.r, n: chunks.length, p: (lastA.c + lastA.r) / chunks.length });
+  }
 }
 window.addEventListener('scroll', function () {
   if (tick) return;
@@ -844,6 +963,7 @@ window.addEventListener('keydown', function (e) {
 
 /* ===== 啟動 ===== */
 applyColors(); applyType(); syncUI();
+POS.load();            /* 先載入並遷移進度資料 */
 loadBookListFromCSV();
 })();
 </script>
