@@ -1,0 +1,1121 @@
+
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>維基語錄 TXT 匯出器</title>
+
+<style>
+:root {
+    color-scheme: light;
+    --bg: #f3f5f7;
+    --panel: #ffffff;
+    --text: #202124;
+    --muted: #6b7280;
+    --border: #d9dee5;
+    --primary: #2457c5;
+    --primary-hover: #19449f;
+    --danger: #b42318;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 22px 14px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Noto Sans CJK TC", "Microsoft JhengHei",
+                 "PingFang HK", sans-serif;
+    line-height: 1.7;
+}
+
+.container {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+header {
+    margin-bottom: 20px;
+}
+
+h1 {
+    margin: 0 0 6px;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 12px 13px;
+    font-size: 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    color: var(--text);
+    outline: none;
+}
+
+input[type="text"]:focus {
+    border-color: var(--primary);
+}
+
+button {
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-size: 15px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.primary {
+    background: var(--primary);
+    color: white;
+}
+
+.primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+}
+
+.secondary {
+    background: #e9edf3;
+    color: #202124;
+}
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 14px;
+    font-size: 14px;
+}
+
+.options label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: normal;
+    margin: 0;
+}
+
+.status {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.status.error {
+    color: var(--danger);
+}
+
+.preview-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 10px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 420px;
+    resize: vertical;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: #202124;
+    font-size: 14px;
+    line-height: 1.75;
+    font-family: "Noto Sans CJK TC", "Microsoft JhengHei",
+                 "PingFang HK", monospace;
+    white-space: pre-wrap;
+}
+
+.note {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 10px 0 20px;
+}
+
+@media (max-width: 480px) {
+    h1 {
+        font-size: 22px;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+
+    button {
+        flex: 1;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <h1>維基語錄 TXT 匯出器</h1>
+    <div class="subtitle">
+        查詢中文維基語錄頁面，整理正文並匯出為香港繁體中文 TXT。
+    </div>
+</header>
+
+<section class="panel">
+    <label for="pageTitle">維基語錄頁面名稱</label>
+
+    <input
+        type="text"
+        id="pageTitle"
+        placeholder="例如：孔子"
+        autocomplete="off"
+    >
+
+    <div class="button-row">
+        <button class="primary" id="fetchBtn">查詢並整理</button>
+        <button class="secondary" id="clearBtn">清除</button>
+    </div>
+
+    <div class="options">
+        <label>
+            <input type="checkbox" id="includeTitle" checked>
+            包含頁面標題
+        </label>
+
+        <label>
+            <input type="checkbox" id="includeSource" checked>
+            包含來源網址
+        </label>
+
+        <label>
+            <input type="checkbox" id="includeLists" checked>
+            保留列表格式
+        </label>
+    </div>
+
+    <div class="status" id="status">
+        請輸入頁面名稱。
+    </div>
+</section>
+
+<section class="panel">
+    <div class="preview-title">TXT 預覽</div>
+
+    <textarea
+        id="output"
+        placeholder="查詢成功後，整理好的文字會顯示在這裏。"
+        spellcheck="false"
+    ></textarea>
+
+    <div class="button-row">
+        <button class="primary" id="downloadBtn" disabled>
+            匯出 TXT
+        </button>
+
+        <button class="secondary" id="copyBtn" disabled>
+            複製全文
+        </button>
+    </div>
+
+    <div class="note">
+        匯出檔案使用 UTF-8 BOM 編碼，方便 Windows 記事本識別繁體中文。
+    </div>
+</section>
+
+<footer>
+    資料來源：中文維基語錄 · MediaWiki Action API
+</footer>
+
+</div>
+
+<script>
+"use strict";
+
+const API_URL = "https://zh.wikiquote.org/w/api.php";
+
+const pageTitleInput = document.getElementById("pageTitle");
+const fetchBtn = document.getElementById("fetchBtn");
+const clearBtn = document.getElementById("clearBtn");
+const downloadBtn = document.getElementById("downloadBtn");
+const copyBtn = document.getElementById("copyBtn");
+const output = document.getElementById("output");
+const statusBox = document.getElementById("status");
+
+let currentTitle = "";
+
+/* =========================
+   狀態提示
+========================= */
+
+function setStatus(message, isError = false) {
+    statusBox.textContent = message;
+    statusBox.className = isError
+        ? "status error"
+        : "status";
+}
+
+/* =========================
+   建立 API URL
+========================= */
+
+function buildAPIUrl(title) {
+    const params = new URLSearchParams();
+
+    params.set("action", "parse");
+    params.set("page", title);
+
+    /*
+       parse 模組的 prop：
+       text        解析後的 HTML
+       displaytitle 頁面顯示標題
+       sections    頁面章節資料
+    */
+
+    params.set("prop", "text|displaytitle|sections");
+
+    /*
+       指定香港繁體中文變體。
+    */
+
+    params.set("variant", "zh-hk");
+
+    /*
+       使用 JSON 格式及 formatversion=2。
+    */
+
+    params.set("format", "json");
+    params.set("formatversion", "2");
+
+    /*
+       origin=* 用於跨來源請求。
+    */
+
+    params.set("origin", "*");
+
+    /*
+       關閉頁面目錄與編輯章節按鈕。
+    */
+
+    params.set("disabletoc", "1");
+    params.set("disableeditsection", "1");
+
+    return API_URL + "?" + params.toString();
+}
+
+/* =========================
+   請求 API
+========================= */
+
+async function requestPage(title) {
+    const url = buildAPIUrl(title);
+
+    const response = await fetch(url, {
+        method: "GET"
+    });
+
+    if (!response.ok) {
+        throw new Error(
+            "HTTP 請求失敗，狀態碼：" + response.status
+        );
+    }
+
+    const data = await response.json();
+
+    if (data.error) {
+        throw new Error(
+            data.error.info ||
+            data.error.code ||
+            "MediaWiki API 返回錯誤。"
+        );
+    }
+
+    if (!data.parse) {
+        throw new Error("API 沒有返回 parse 資料。");
+    }
+
+    return data.parse;
+}
+
+/* =========================
+   取得 HTML 字串
+   兼容 formatversion 1 / 2
+========================= */
+
+function getHTMLString(parseData) {
+    let html = parseData.text;
+
+    /*
+       formatversion=2 通常返回字串。
+       舊版格式可能返回 {"*": "..."}。
+    */
+
+    if (typeof html === "object" && html !== null) {
+        html = html["*"] || "";
+    }
+
+    if (typeof html !== "string") {
+        throw new Error("API 返回的 HTML 格式不正確。");
+    }
+
+    if (!html.trim()) {
+        throw new Error("API 返回的 HTML 內容為空。");
+    }
+
+    return html;
+}
+
+/* =========================
+   HTML 解析
+========================= */
+
+function parseHTML(html) {
+    const parser = new DOMParser();
+
+    const documentObject = parser.parseFromString(
+        html,
+        "text/html"
+    );
+
+    /*
+       MediaWiki 正文一般位於 mw-parser-output。
+       若未找到，則使用 body。
+    */
+
+    const root =
+        documentObject.querySelector(".mw-parser-output") ||
+        documentObject.body;
+
+    if (!root) {
+        throw new Error("無法定位頁面正文。");
+    }
+
+    return root;
+}
+
+/* =========================
+   忽略不需要的元素
+========================= */
+
+function shouldSkipElement(element) {
+    const tag = element.tagName.toLowerCase();
+
+    const skipTags = [
+        "script",
+        "style",
+        "noscript",
+        "sup",
+        "img",
+        "svg"
+    ];
+
+    if (skipTags.includes(tag)) {
+        return true;
+    }
+
+    const className =
+        typeof element.className === "string"
+            ? element.className
+            : "";
+
+    const classList = className.toLowerCase();
+
+    const skipClasses = [
+        "mw-editsection",
+        "mw-references-wrap",
+        "reflist",
+        "reference",
+        "mw-cite-backlink",
+        "navbox",
+        "vertical-navbox",
+        "metadata",
+        "ambox",
+        "tmbox",
+        "ombox",
+        "fmbox",
+        "sidebar",
+        "toc",
+        "thumb",
+        "gallery",
+        "hatnote",
+        "plainlinks",
+        "noprint"
+    ];
+
+    for (const name of skipClasses) {
+        if (
+            classList.includes(name) ||
+            element.classList.contains(name)
+        ) {
+            return true;
+        }
+    }
+
+    if (element.getAttribute("role") === "navigation") {
+        return true;
+    }
+
+    return false;
+}
+
+/* =========================
+   清理行文字
+========================= */
+
+function cleanText(text) {
+    return text
+        .replace(/\u00a0/g, " ")
+        .replace(/\u200b/g, "")
+        .replace(/[ \t]+/g, " ")
+        .replace(/\s+([，。！？；：、])/g, "$1")
+        .trim();
+}
+
+/* =========================
+   取得行內文字
+========================= */
+
+function getInlineText(node) {
+    if (!node) {
+        return "";
+    }
+
+    if (node.nodeType === Node.TEXT_NODE) {
+        return node.nodeValue || "";
+    }
+
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+        return "";
+    }
+
+    const element = node;
+
+    if (shouldSkipElement(element)) {
+        return "";
+    }
+
+    const tag = element.tagName.toLowerCase();
+
+    if (tag === "br") {
+        return "\n";
+    }
+
+    if (tag === "a") {
+        /*
+           連結只保留文字，不輸出 HTML。
+        */
+        return getChildrenInlineText(element);
+    }
+
+    if (
+        tag === "span" ||
+        tag === "b" ||
+        tag === "strong" ||
+        tag === "i" ||
+        tag === "em" ||
+        tag === "small" ||
+        tag === "code" ||
+        tag === "abbr"
+    ) {
+        return getChildrenInlineText(element);
+    }
+
+    return getChildrenInlineText(element);
+}
+
+function getChildrenInlineText(element) {
+    let result = "";
+
+    for (const child of element.childNodes) {
+        result += getInlineText(child);
+    }
+
+    return result;
+}
+
+/* =========================
+   列表處理
+========================= */
+
+function processList(listElement, depth = 0) {
+    const isOrdered =
+        listElement.tagName.toLowerCase() === "ol";
+
+    const lines = [];
+    let number = 1;
+
+    for (const child of listElement.children) {
+        if (child.tagName.toLowerCase() !== "li") {
+            continue;
+        }
+
+        if (shouldSkipElement(child)) {
+            continue;
+        }
+
+        let itemText = "";
+        const nestedLists = [];
+
+        /*
+           只讀取 li 的直接子節點。
+           巢狀列表另外處理。
+        */
+
+        for (const node of child.childNodes) {
+            if (
+                node.nodeType === Node.ELEMENT_NODE &&
+                ["ul", "ol"].includes(
+                    node.tagName.toLowerCase()
+                )
+            ) {
+                nestedLists.push(node);
+            } else {
+                itemText += getInlineText(node);
+            }
+        }
+
+        itemText = cleanText(itemText);
+
+        const indentation = "    ".repeat(depth);
+
+        let marker;
+
+        if (isOrdered) {
+            marker = number + ". ";
+            number++;
+        } else {
+            marker = "• ";
+        }
+
+        if (itemText) {
+            lines.push(
+                indentation + marker + itemText
+            );
+        }
+
+        for (const nestedList of nestedLists) {
+            const nestedText = processList(
+                nestedList,
+                depth + 1
+            );
+
+            if (nestedText) {
+                lines.push(nestedText);
+            }
+        }
+    }
+
+    return lines.join("\n");
+}
+
+/* =========================
+   表格處理
+========================= */
+
+function processTable(tableElement) {
+    const rows = [];
+
+    const tableRows = tableElement.querySelectorAll("tr");
+
+    for (const row of tableRows) {
+        if (shouldSkipElement(row)) {
+            continue;
+        }
+
+        const cells = [];
+
+        for (const cell of row.children) {
+            const tag = cell.tagName.toLowerCase();
+
+            if (tag !== "td" && tag !== "th") {
+                continue;
+            }
+
+            const text = cleanText(
+                getChildrenInlineText(cell)
+            );
+
+            if (text) {
+                cells.push(text);
+            }
+        }
+
+        if (cells.length > 0) {
+            rows.push(cells.join(" ｜ "));
+        }
+    }
+
+    return rows.join("\n");
+}
+
+/* =========================
+   區塊元素轉文字
+========================= */
+
+function processBlock(element) {
+    if (shouldSkipElement(element)) {
+        return "";
+    }
+
+    const tag = element.tagName.toLowerCase();
+
+    /*
+       標題
+    */
+
+    if (/^h[1-6]$/.test(tag)) {
+        const level = Number(tag.substring(1));
+
+        const title = cleanText(
+            getChildrenInlineText(element)
+        );
+
+        if (!title) {
+            return "";
+        }
+
+        if (level === 1) {
+            return "\n" + title + "\n" +
+                   "=".repeat(Math.min(title.length, 40));
+        }
+
+        if (level === 2) {
+            return "\n\n" + title + "\n" +
+                   "-".repeat(Math.min(title.length, 40));
+        }
+
+        return "\n\n" +
+            "  ".repeat(level - 2) +
+            title;
+    }
+
+    /*
+       段落
+    */
+
+    if (tag === "p") {
+        const text = cleanText(
+            getChildrenInlineText(element)
+        );
+
+        return text ? text + "\n" : "";
+    }
+
+    /*
+       列表
+    */
+
+    if (tag === "ul" || tag === "ol") {
+        if (!document.getElementById("includeLists").checked) {
+            const text = cleanText(
+                getChildrenInlineText(element)
+            );
+
+            return text ? text + "\n" : "";
+        }
+
+        const listText = processList(element);
+
+        return listText ? listText + "\n" : "";
+    }
+
+    /*
+       引用區塊
+    */
+
+    if (tag === "blockquote") {
+        const text = cleanText(
+            getChildrenInlineText(element)
+        );
+
+        if (!text) {
+            return "";
+        }
+
+        const quoteLines = text
+            .split("\n")
+            .map(line => "「" + line.trim() + "」")
+            .join("\n");
+
+        return quoteLines + "\n";
+    }
+
+    /*
+       表格
+    */
+
+    if (tag === "table") {
+        const tableText = processTable(element);
+
+        return tableText ? tableText + "\n" : "";
+    }
+
+    /*
+       MediaWiki 有時會將內容包在 div。
+       遞迴讀取其子節點。
+    */
+
+    if (
+        tag === "div" ||
+        tag === "section" ||
+        tag === "main" ||
+        tag === "article"
+    ) {
+        return processChildren(element);
+    }
+
+    /*
+       其他區塊
+    */
+
+    if (
+        tag === "pre" ||
+        tag === "dt" ||
+        tag === "dd"
+    ) {
+        const text = cleanText(
+            getChildrenInlineText(element)
+        );
+
+        return text ? text + "\n" : "";
+    }
+
+    /*
+       未識別元素，遞迴處理。
+    */
+
+    return processChildren(element);
+}
+
+/* =========================
+   遞迴處理子節點
+========================= */
+
+function processChildren(element) {
+    let result = "";
+
+    for (const child of element.children) {
+        result += processBlock(child);
+    }
+
+    return result;
+}
+
+/* =========================
+   整理最終 TXT
+========================= */
+
+function formatText(parseData, root, originalTitle) {
+    let pageTitle =
+        parseData.displaytitle ||
+        parseData.title ||
+        originalTitle;
+
+    /*
+       清理標題中可能存在的 HTML。
+    */
+
+    pageTitle = cleanText(
+        pageTitle.replace(/<[^>]*>/g, "")
+    );
+
+    let body = processChildren(root);
+
+    /*
+       清理多餘空白行。
+    */
+
+    body = body
+        .replace(/\r/g, "")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
+    if (!body) {
+        throw new Error(
+            "頁面正文未能提取。該頁可能沒有可解析的正文，" +
+            "或頁面結構與一般維基語錄頁面不同。"
+        );
+    }
+
+    const includeTitle =
+        document.getElementById("includeTitle").checked;
+
+    const includeSource =
+        document.getElementById("includeSource").checked;
+
+    let finalText = "";
+
+    if (includeTitle) {
+        finalText += pageTitle + "\n";
+        finalText += "=".repeat(
+            Math.min(pageTitle.length, 40)
+        );
+        finalText += "\n\n";
+    }
+
+    finalText += body;
+
+    if (includeSource) {
+        const sourceURL =
+            "https://zh.wikiquote.org/wiki/" +
+            encodeURIComponent(originalTitle.replace(/ /g, "_"));
+
+        finalText += "\n\n" +
+            "資料來源：" + sourceURL;
+    }
+
+    return finalText.trim() + "\n";
+}
+
+/* =========================
+   查詢按鈕
+========================= */
+
+async function fetchAndFormat() {
+    const title = pageTitleInput.value.trim();
+
+    if (!title) {
+        setStatus("請先輸入維基語錄頁面名稱。", true);
+        pageTitleInput.focus();
+        return;
+    }
+
+    fetchBtn.disabled = true;
+    downloadBtn.disabled = true;
+    copyBtn.disabled = true;
+
+    setStatus("正在請求 MediaWiki API……");
+
+    output.value = "";
+
+    try {
+        const parseData = await requestPage(title);
+
+        setStatus("API 已返回資料，正在解析 HTML……");
+
+        const html = getHTMLString(parseData);
+
+        const root = parseHTML(html);
+
+        setStatus("正在整理正文與列表……");
+
+        const finalText = formatText(
+            parseData,
+            root,
+            title
+        );
+
+        output.value = finalText;
+
+        currentTitle =
+            parseData.title ||
+            parseData.displaytitle ||
+            title;
+
+        downloadBtn.disabled = false;
+        copyBtn.disabled = false;
+
+        setStatus(
+            "整理完成。共 " +
+            finalText.length +
+            " 個字元。"
+        );
+
+    } catch (error) {
+        console.error(error);
+
+        setStatus(
+            "處理失敗：" +
+            (error.message || "未知錯誤"),
+            true
+        );
+
+    } finally {
+        fetchBtn.disabled = false;
+    }
+}
+
+/* =========================
+   TXT 匯出
+========================= */
+
+function downloadTXT() {
+    const text = output.value;
+
+    if (!text.trim()) {
+        setStatus("沒有可匯出的內容。", true);
+        return;
+    }
+
+    /*
+       UTF-8 BOM：
+       方便 Windows 記事本識別繁體中文。
+    */
+
+    const BOM = "\uFEFF";
+
+    const blob = new Blob(
+        [BOM + text],
+        {
+            type: "text/plain;charset=utf-8"
+        }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    let filename = currentTitle || "Wikiquote";
+
+    filename = filename
+        .replace(/[\\/:*?"<>|]/g, "_")
+        .replace(/\s+/g, "_");
+
+    link.href = url;
+    link.download = filename + ".txt";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+
+    setStatus("TXT 匯出已觸發。");
+}
+
+/* =========================
+   複製全文
+========================= */
+
+async function copyText() {
+    const text = output.value;
+
+    if (!text.trim()) {
+        setStatus("沒有可複製的內容。", true);
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(text);
+
+        setStatus("全文已複製到剪貼簿。");
+
+    } catch (error) {
+        /*
+           舊版瀏覽器的備用方案。
+        */
+
+        output.focus();
+        output.select();
+
+        const success = document.execCommand("copy");
+
+        if (success) {
+            setStatus("全文已複製到剪貼簿。");
+        } else {
+            setStatus(
+                "複製失敗，請手動選取文字。",
+                true
+            );
+        }
+    }
+}
+
+/* =========================
+   清除
+========================= */
+
+function clearAll() {
+    pageTitleInput.value = "";
+    output.value = "";
+    currentTitle = "";
+
+    downloadBtn.disabled = true;
+    copyBtn.disabled = true;
+
+    setStatus("已清除。");
+
+    pageTitleInput.focus();
+}
+
+/* =========================
+   事件
+========================= */
+
+fetchBtn.addEventListener(
+    "click",
+    fetchAndFormat
+);
+
+downloadBtn.addEventListener(
+    "click",
+    downloadTXT
+);
+
+copyBtn.addEventListener(
+    "click",
+    copyText
+);
+
+clearBtn.addEventListener(
+    "click",
+    clearAll
+);
+
+pageTitleInput.addEventListener(
+    "keydown",
+    function(event) {
+        if (event.key === "Enter") {
+            fetchAndFormat();
+        }
+    }
+);
+</script>
+
+</body>
+</html>
